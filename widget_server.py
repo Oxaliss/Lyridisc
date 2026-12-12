@@ -127,49 +127,65 @@ def fetch_lyrics(artist: str, title: str, album: str = "", duration: float = 0.0
             params={"track_name": title, "artist_name": artist},
             timeout=6,
         )
+        items: list[dict[str, Any]] = []
         if resp.status_code == 200:
             items = resp.json()
             for item in items:
                 add_candidate(item)
-            if candidates:
-                candidates.sort(key=lambda x: x[0])
-                best_score, best_parsed, best_plain = candidates[0]
-                if best_score < 100.0:
-                    if dur_bucket > 0:
-                        _cache_lyrics(key, (best_parsed, best_plain))
-                    return best_parsed, best_plain
 
-            # Fallback to NetEase / Musixmatch via syncedlyrics when LRCLIB is missing or corrupted
-            try:
-                import syncedlyrics
+        # Smart fallback: search by track title only and accept matches sharing an artist token + close duration
+        if not candidates and duration > 10:
+            r_title = requests.get("https://lrclib.net/api/search", params={"q": title}, timeout=6)
+            if r_title.status_code == 200:
+                artist_tokens = [
+                    tok for tok in re.split(r"[\s,&/+\-()]+", artist.lower()) if len(tok) >= 4
+                ]
+                for item in r_title.json():
+                    item_artist = (item.get("artistName") or "").lower()
+                    item_dur = float(item.get("duration") or 0.0)
+                    if artist_tokens and any(tok in item_artist for tok in artist_tokens):
+                        if item_dur > 0 and abs(item_dur - duration) <= 6.0:
+                            add_candidate(item)
 
-                sl_raw = syncedlyrics.search(f"{title} {artist}", providers=["NetEase", "Musixmatch"])
-                if sl_raw:
-                    sl_parsed = parse_lrc(sl_raw)
-                    if sl_parsed:
-                        plain_out = best_plain if candidates else ""
-                        if dur_bucket > 0:
-                            _cache_lyrics(key, (sl_parsed, plain_out))
-                        return sl_parsed, plain_out
-            except Exception:
-                pass
-
-            if candidates:
-                _, best_parsed, best_plain = candidates[0]
-                if duration > 10 and best_parsed[-1]["time"] > duration + 5.0:
-                    scale = max(0.5, (duration - 4.0) / best_parsed[-1]["time"])
-                    best_parsed = [
-                        {"time": round(line["time"] * scale, 2), "text": line["text"]}
-                        for line in best_parsed
-                    ]
+        if candidates:
+            candidates.sort(key=lambda x: x[0])
+            best_score, best_parsed, best_plain = candidates[0]
+            if best_score < 100.0:
                 if dur_bucket > 0:
                     _cache_lyrics(key, (best_parsed, best_plain))
                 return best_parsed, best_plain
-            if items:
-                plain = items[0].get("plainLyrics") or ""
-                if dur_bucket > 0:
-                    _cache_lyrics(key, ([], plain))
-                return [], plain
+
+        # Fallback to NetEase / Musixmatch via syncedlyrics when LRCLIB is missing or corrupted
+        try:
+            import syncedlyrics
+
+            sl_raw = syncedlyrics.search(f"{title} {artist}", providers=["NetEase", "Musixmatch"])
+            if sl_raw:
+                sl_parsed = parse_lrc(sl_raw)
+                if sl_parsed:
+                    plain_out = best_plain if candidates else ""
+                    if dur_bucket > 0:
+                        _cache_lyrics(key, (sl_parsed, plain_out))
+                    return sl_parsed, plain_out
+        except Exception:
+            pass
+
+        if candidates:
+            _, best_parsed, best_plain = candidates[0]
+            if duration > 10 and best_parsed[-1]["time"] > duration + 5.0:
+                scale = max(0.5, (duration - 4.0) / best_parsed[-1]["time"])
+                best_parsed = [
+                    {"time": round(line["time"] * scale, 2), "text": line["text"]}
+                    for line in best_parsed
+                ]
+            if dur_bucket > 0:
+                _cache_lyrics(key, (best_parsed, best_plain))
+            return best_parsed, best_plain
+        if items:
+            plain = items[0].get("plainLyrics") or ""
+            if dur_bucket > 0:
+                _cache_lyrics(key, ([], plain))
+            return [], plain
     except Exception:
         pass
 
