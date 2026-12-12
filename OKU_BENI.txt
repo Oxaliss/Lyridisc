@@ -1,8 +1,8 @@
 ====================================================================
-  VibeDisc - Windows 10/11 Masaustu Spotify Muzik Gorsellestirici
+  Lyridisc - Windows 10/11 Masaustu Spotify Muzik Gorsellestirici
 ====================================================================
 
-VibeDisc nedir?
+Lyridisc nedir?
 ---------------
 Spotify'da calan sarkilari masaustu duvar kagidinin uzerinde:
 - Donen vinil plak ve oluklarinda donen SANATCI - SARKI ADI yazisi,
@@ -17,18 +17,18 @@ Nasil Kurulur ve Calistirilir?
 ------------------------------
 1. Windows 10 veya 11 uzerinde Spotify Masaustu uygulamasinin kurulu
    oldugundan emin olun.
-2. Bu klasordeki "VIBEDISC.cmd" dosyasina cift tiklayin.
+2. Bu klasordeki "LYRIDISC.cmd" dosyasina cift tiklayin.
 3. Ilk calistirmada:
    - Bilgisayarinizda Python yoksa size sorar ve onaylarsaniz
      Python 3.12'yi otomatik kurar.
    - Gerekli kutuphaneleri (.venv) kendisi indirip kurar.
-   - Masaustunuze logolu "VibeDisc" kisayolunu otomatik olusturur.
-4. Sonraki acilislarda masaustundeki VibeDisc ikonuna cift tiklamaniz
+   - Masaustunuze logolu "Lyridisc" kisayolunu otomatik olusturur.
+4. Sonraki acilislarda masaustundeki Lyridisc ikonuna cift tiklamaniz
    yeterlidir (hicbir API anahtari veya hesap girisi gerekmez).
 
 Sistem Tepsisi (Sag Alt Kose) Kontrolleri
 -----------------------------------------
-Sag alttaki VibeDisc logosuna sag tiklayarak:
+Sag alttaki Lyridisc logosuna sag tiklayarak:
 - Ac / Kapat (Goster / Gizle)
 - Boyut: Kucuk / Normal / Buyuk
 - Sozler <-> Plak Yer Degistir
@@ -36,4 +36,4 @@ Sag alttaki VibeDisc logosuna sag tiklayarak:
 - Cikis
 
 Lisans: MIT (Ucretsiz ve acik kaynaklidir.)
-GitHub: https://github.com/Oxaliss/VibeDisc
+GitHub: https://github.com/Oxaliss/Lyridisc

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" width="160" alt="VibeDisc Logo" />
+  <img src="assets/logo.png" width="160" alt="Lyridisc Logo" />
 </p>
 
-<h1 align="center">VibeDisc 🎵</h1>
+<h1 align="center">Lyridisc 🎵</h1>
 
 <p align="center">
   A lightweight, transparent, click-through <strong>Windows 10/11 Desktop Music Visualizer</strong> built for <strong>Spotify</strong> — featuring a spinning vinyl disc with curved groove typography, real 64-bar logarithmic FFT spectrum, adaptive album-color glow, dual bass shockwaves, floating ember sparks, and 4-way kinetic synced lyrics.
@@ -21,7 +21,7 @@
   - **Swap Layout:** `Lyrics ↔ Vinyl`
   - **Switch Monitor:** Automatically appears on multi-monitor setups
   - **Quit**
-- **Hardened Localhost Server:** Explicit route allowlist, `Host` header validation against DNS rebinding, CSP headers, and per-process cryptographic token protection against browser CSRF.
+- **Hardened Localhost Server:** Explicit route allowlist, `Host` & Fetch Metadata validation against DNS rebinding/cross-site probes, CSP headers, and per-process cryptographic token protection against browser CSRF.
 
 ## 📋 Requirements
 - **OS:** Windows 10 or Windows 11 (with **Microsoft Edge WebView2 Runtime**, pre-installed on modern Windows 10/11)
@@ -31,14 +31,14 @@
 ## 🚀 Quick Start
 
 ```powershell
-git clone https://github.com/Oxaliss/VibeDisc.git
-cd VibeDisc
+git clone https://github.com/Oxaliss/Lyridisc.git
+cd Lyridisc
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 .\.venv\Scripts\pythonw.exe desktop_widget.py
 ```
 
-Or simply double-click `VIBEDISC.cmd` — on first run it checks for Python (offering one-click install via `winget` if missing), sets up `.venv`, installs dependencies, and creates a Desktop shortcut with the VibeDisc icon automatically. See `OKU_BENI.txt` for a plain-text Turkish guide.
+Or simply double-click `LYRIDISC.cmd` — on first run it checks for Python (offering one-click install via `winget` if missing), sets up `.venv`, installs dependencies, and creates a Desktop shortcut with the Lyridisc icon automatically. See `OKU_BENI.txt` for a plain-text Turkish guide.
 
 ## 🛠️ Tech Stack
 - **Backend:** Python 3.12, `pycaw`, `comtypes`, `pyaudiowpatch`, `numpy`, `Pillow`, `winrt`, `syncedlyrics`

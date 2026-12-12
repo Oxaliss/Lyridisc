@@ -1,4 +1,4 @@
-"""Low-CPU local server for VibeDisc: Pure Spotify-only audio meter + Windows Media + LRCLIB."""
+"""Low-CPU local server for Lyridisc: Pure Spotify-only audio meter + Windows Media + LRCLIB."""
 
 from __future__ import annotations
 
@@ -682,7 +682,7 @@ class WidgetHandler(BaseHTTPRequestHandler):
             return
 
         # Require internal per-process token to prevent cross-site browser requests (CSRF)
-        token = self.headers.get("X-VibeDisc-Token") or ""
+        token = self.headers.get("X-Lyridisc-Token") or ""
         if not secrets.compare_digest(token, INTERNAL_TOKEN):
             self._send_json(403, {"error": "Unauthorized"})
             return
@@ -752,6 +752,6 @@ def start_background_threads() -> ThreadingHTTPServer:
 
 if __name__ == "__main__":
     start_background_threads()
-    print(f"VibeDisc sunucusu çalışıyor: http://127.0.0.1:{PORT}")
+    print(f"Lyridisc sunucusu çalışıyor: http://127.0.0.1:{PORT}")
     while not STOP_EVENT.is_set():
         time.sleep(1)

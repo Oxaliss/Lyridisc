@@ -1,4 +1,4 @@
-"""Frameless, transparent, click-through Windows desktop widget + System Tray for VibeDisc."""
+"""Frameless, transparent, click-through Windows desktop widget + System Tray for Lyridisc."""
 
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ from widget_server import INTERNAL_TOKEN, STOP_EVENT, start_background_threads
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_PNG_PATH = BASE_DIR / "assets" / "logo.png"
 
-WINDOW_TITLE = "VibeDiscWidget"
-MUTEX_NAME = "Local\\VibeDiscDesktopWidgetMutex"
+WINDOW_TITLE = "LyridiscWidget"
+MUTEX_NAME = "Local\\LyridiscDesktopWidgetMutex"
 ERROR_ALREADY_EXISTS = 183
 
 IS_VISIBLE = True
@@ -180,7 +180,7 @@ def _post_internal(endpoint: str, payload: dict) -> None:
             data=json.dumps(payload).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
-                "X-VibeDisc-Token": INTERNAL_TOKEN,
+                "X-Lyridisc-Token": INTERNAL_TOKEN,
             },
             method="POST",
         )
@@ -252,9 +252,9 @@ def main() -> None:
     )
 
     tray = pystray.Icon(
-        "VibeDisc",
+        "Lyridisc",
         create_tray_icon_image(),
-        "VibeDisc",
+        "Lyridisc",
         menu=pystray.Menu(
             pystray.MenuItem("Aç / Kapat (Göster / Gizle)", toggle_widget, default=True),
             pystray.Menu.SEPARATOR,

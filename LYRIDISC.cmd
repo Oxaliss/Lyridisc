@@ -2,11 +2,11 @@
 setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
-set "VIBEDISC_DIR=%~dp0"
+set "LYRIDISC_DIR=%~dp0"
 
 if not exist ".venv\Scripts\pythonw.exe" (
     echo ============================================
-    echo   VibeDisc Ilk Kurulum / First-Time Setup
+    echo   Lyridisc Ilk Kurulum / First-Time Setup
     echo ============================================
     echo.
 
@@ -14,7 +14,7 @@ if not exist ".venv\Scripts\pythonw.exe" (
     python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
     if errorlevel 1 (
         echo [!] Bilgisayarinizda Python 3.10+ bulunamadi.
-        echo     VibeDisc'in calismasi icin Python 3.10 veya uzeri gereklidir.
+        echo     Lyridisc'in calismasi icin Python 3.10 veya uzeri gereklidir.
         echo.
         set /p INSTALL_PY="Python 3.12 simdi otomatik olarak kurulsun mu? (E/H): "
         if /I "%INSTALL_PY%"=="E" goto :install_python
@@ -49,7 +49,7 @@ set "PATH=%LOCALAPPDATA%\Programs\Python\Python312;%LOCALAPPDATA%\Programs\Pytho
 echo [2/3] Sanal ortam (.venv) ve gerekli paketler kuruluyor...
 python -m venv .venv
 if errorlevel 1 (
-    echo [!] Sanal ortam olusturulamadi. Terminali kapatip VIBEDISC.cmd'yi tekrar acin.
+    echo [!] Sanal ortam olusturulamadi. Terminali kapatip LYRIDISC.cmd'yi tekrar acin.
     pause
     exit /b 1
 )
@@ -62,10 +62,10 @@ if errorlevel 1 (
 
 echo [3/3] Masaustu kisayolu olusturuluyor...
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$base = $env:VIBEDISC_DIR.TrimEnd('\'); $d = [Environment]::GetFolderPath('Desktop'); $lnk = Join-Path $d 'VibeDisc.lnk'; if (-not (Test-Path -LiteralPath $lnk)) { $ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut($lnk); $sc.TargetPath = (Join-Path $base 'VIBEDISC.cmd'); $sc.WorkingDirectory = $base; $ico = Join-Path $base 'assets\vibedisc.ico'; if (Test-Path -LiteralPath $ico) { $sc.IconLocation = ($ico + ',0') }; $sc.Save() }"
+  "$base = $env:LYRIDISC_DIR.TrimEnd('\'); $d = [Environment]::GetFolderPath('Desktop'); $lnk = Join-Path $d 'Lyridisc.lnk'; if (-not (Test-Path -LiteralPath $lnk)) { $ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut($lnk); $sc.TargetPath = (Join-Path $base 'LYRIDISC.cmd'); $sc.WorkingDirectory = $base; $ico = Join-Path $base 'assets\lyridisc.ico'; if (Test-Path -LiteralPath $ico) { $sc.IconLocation = ($ico + ',0') }; $sc.Save() }"
 
 echo.
-echo [OK] Kurulum tamamlandi! VibeDisc baslatiliyor...
+echo [OK] Kurulum tamamlandi! Lyridisc baslatiliyor...
 
 :launch_app
 start "" /B ".venv\Scripts\pythonw.exe" desktop_widget.py
