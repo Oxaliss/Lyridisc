@@ -20,7 +20,7 @@
   - **Size:** `Small` / `Normal` / `Large`
   - **Swap Layout:** `Lyrics ↔ Vinyl`
   - **Switch Monitor:** Automatically appears on multi-monitor setups
-  - **Pin to Desktop** & **Quit**
+  - **Quit**
 - **Hardened Localhost Server:** Explicit route allowlist, `Host` header validation against DNS rebinding, CSP headers, and per-process cryptographic token protection against browser CSRF.
 
 ## 📋 Requirements

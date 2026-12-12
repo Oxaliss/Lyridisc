@@ -33,7 +33,6 @@ Sag alttaki VibeDisc logosuna sag tiklayarak:
 - Boyut: Kucuk / Normal / Buyuk
 - Sozler <-> Plak Yer Degistir
 - Monitor Degistir (birden fazla ekraniniz varsa otomatik gorunur)
-- Masaustune Sabitle
 - Cikis
 
 Lisans: MIT (Ucretsiz ve acik kaynaklidir.)

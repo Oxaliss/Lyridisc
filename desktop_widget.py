@@ -235,9 +235,6 @@ def main() -> None:
     def toggle_layout(icon: pystray.Icon, item: pystray.MenuItem) -> None:
         _post_internal("/api/ui", {"toggle_layout": True})
 
-    def send_to_desktop(icon: pystray.Icon, item: pystray.MenuItem) -> None:
-        threading.Thread(target=pin_to_desktop_layer, daemon=True).start()
-
     def quit_app(icon: pystray.Icon, item: pystray.MenuItem) -> None:
         STOP_EVENT.set()
         icon.stop()
@@ -268,7 +265,6 @@ def main() -> None:
                 visible=lambda item: len(get_all_monitors()) > 1,
             ),
             pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Masaüstüne Sabitle", send_to_desktop),
             pystray.MenuItem("Çıkış", quit_app),
         ),
     )
