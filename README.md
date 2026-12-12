@@ -20,7 +20,7 @@
   - **Size:** `Small` / `Normal` / `Large`
   - **Swap Layout:** `Lyrics ↔ Vinyl`
   - **Switch Monitor:** Automatically appears on multi-monitor setups
-  - **Lyric Sync:** `+0.3s` / `-0.3s` / `Reset`
+  - **Pin to Desktop** & **Quit**
 - **Hardened Localhost Server:** Explicit route allowlist, `Host` header validation against DNS rebinding, CSP headers, and per-process cryptographic token protection against browser CSRF.
 
 ## 📋 Requirements
@@ -38,7 +38,7 @@ python -m venv .venv
 .\.venv\Scripts\pythonw.exe desktop_widget.py
 ```
 
-Or simply double-click `VIBEDISC.cmd` — it automatically creates `.venv` and installs dependencies on first run.
+Or simply double-click `VIBEDISC.cmd` — on first run it checks for Python (offering one-click install via `winget` if missing), sets up `.venv`, installs dependencies, and creates a Desktop shortcut with the VibeDisc icon automatically. See `OKU_BENI.txt` for a plain-text Turkish guide.
 
 ## 🛠️ Tech Stack
 - **Backend:** Python 3.12, `pycaw`, `comtypes`, `pyaudiowpatch`, `numpy`, `Pillow`, `winrt`, `syncedlyrics`

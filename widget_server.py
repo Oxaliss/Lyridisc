@@ -46,7 +46,6 @@ MEDIA_STATE: dict[str, Any] = {
     "status": "PAUSED",
     "position": 0.0,
     "duration": 0.0,
-    "sync_offset": 0.0,
     "ui_scale": 1.0,
     "layout_swapped": False,
     "thumbnail": "",
@@ -556,9 +555,8 @@ async def poll_windows_media() -> None:
                     track_has_thumb = False
                     track_thumb_attempts = 0
                     track_lyrics_with_dur = False
-                    # Reset per-song offset and clear old song's lyrics/cover immediately
+                    # Clear old song's lyrics/cover immediately on track change
                     with STATE_LOCK:
-                        MEDIA_STATE["sync_offset"] = 0.0
                         MEDIA_STATE["thumbnail"] = ""
                         MEDIA_STATE["lyrics"] = []
                         MEDIA_STATE["plain_lyrics"] = ""
@@ -684,40 +682,6 @@ class WidgetHandler(BaseHTTPRequestHandler):
             return
 
         path = self.path.split("?", 1)[0]
-        if path == "/api/offset":
-            try:
-                length = int(self.headers.get("Content-Length", "0"))
-            except ValueError:
-                self._send_json(400, {"error": "Invalid Content-Length"})
-                return
-
-            if length < 0 or length > MAX_POST_BYTES:
-                self._send_json(413, {"error": "Payload too large"})
-                return
-
-            try:
-                raw = self.rfile.read(length).decode("utf-8") if length else "{}"
-                data = json.loads(raw)
-                if not isinstance(data, dict):
-                    raise ValueError("JSON object required")
-                reset = bool(data.get("reset", False))
-                delta = float(data.get("delta", 0.0))
-                if not math.isfinite(delta):
-                    raise ValueError("Non-finite delta")
-            except (UnicodeDecodeError, json.JSONDecodeError, ValueError, TypeError):
-                self._send_json(400, {"error": "Invalid JSON payload"})
-                return
-
-            with STATE_LOCK:
-                if reset:
-                    MEDIA_STATE["sync_offset"] = 0.0
-                else:
-                    next_val = MEDIA_STATE.get("sync_offset", 0.0) + delta
-                    MEDIA_STATE["sync_offset"] = round(max(-30.0, min(30.0, next_val)), 2)
-                val = MEDIA_STATE["sync_offset"]
-            self._send_json(200, {"sync_offset": val})
-            return
-
         if path == "/api/ui":
             try:
                 length = int(self.headers.get("Content-Length", "0"))

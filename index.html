@@ -582,7 +582,7 @@
         return;
       }
 
-      const pos = getLivePos() + (mediaState.sync_offset || 0);
+      const pos = getLivePos();
       if (pos < lyrics[0].time) {
         const introId = `intro::${trackId}`;
         if (introId !== lastLineId) {

@@ -247,10 +247,6 @@ def main() -> None:
             pass
         os._exit(0)
 
-    def adjust_offset(delta: float, reset: bool = False) -> None:
-        payload = {"reset": True} if reset else {"delta": delta}
-        _post_internal("/api/offset", payload)
-
     size_menu = pystray.Menu(
         pystray.MenuItem("Küçük", lambda i, m: set_scale(0.82), checked=lambda item: CURRENT_SCALE == 0.82, radio=True),
         pystray.MenuItem("Normal", lambda i, m: set_scale(1.0), checked=lambda item: CURRENT_SCALE == 1.0, radio=True),
@@ -271,10 +267,6 @@ def main() -> None:
                 switch_monitor,
                 visible=lambda item: len(get_all_monitors()) > 1,
             ),
-            pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Sözleri Erken Al (+0.3 sn)", lambda i, m: adjust_offset(0.3)),
-            pystray.MenuItem("Sözleri Geciktir (-0.3 sn)", lambda i, m: adjust_offset(-0.3)),
-            pystray.MenuItem("Senkronu Sıfırla", lambda i, m: adjust_offset(0.0, reset=True)),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Masaüstüne Sabitle", send_to_desktop),
             pystray.MenuItem("Çıkış", quit_app),

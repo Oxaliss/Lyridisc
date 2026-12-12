@@ -1,0 +1,40 @@
+====================================================================
+  VibeDisc - Windows 10/11 Masaustu Spotify Muzik Gorsellestirici
+====================================================================
+
+VibeDisc nedir?
+---------------
+Spotify'da calan sarkilari masaustu duvar kagidinin uzerinde:
+- Donen vinil plak ve oluklarinda donen SANATCI - SARKI ADI yazisi,
+- Gercek 64 cubuklu FFT ekolayzer (Discord sesini karistirmaz),
+- Album kapagina gore otomatik degisen tema rengi,
+- Sert baslarda cift sok dalgasi ve parlayan kivilcimlar,
+- 4 yonlu kinetik senkronize sarki sozleri
+ile gosteren, %100 tiklama geciren (ikonlara tiklamayi engellemeyen)
+hafif bir masaustu uygulamasidir.
+
+Nasil Kurulur ve Calistirilir?
+------------------------------
+1. Windows 10 veya 11 uzerinde Spotify Masaustu uygulamasinin kurulu
+   oldugundan emin olun.
+2. Bu klasordeki "VIBEDISC.cmd" dosyasina cift tiklayin.
+3. Ilk calistirmada:
+   - Bilgisayarinizda Python yoksa size sorar ve onaylarsaniz
+     Python 3.12'yi otomatik kurar.
+   - Gerekli kutuphaneleri (.venv) kendisi indirip kurar.
+   - Masaustunuze logolu "VibeDisc" kisayolunu otomatik olusturur.
+4. Sonraki acilislarda masaustundeki VibeDisc ikonuna cift tiklamaniz
+   yeterlidir (hicbir API anahtari veya hesap girisi gerekmez).
+
+Sistem Tepsisi (Sag Alt Kose) Kontrolleri
+-----------------------------------------
+Sag alttaki VibeDisc logosuna sag tiklayarak:
+- Ac / Kapat (Goster / Gizle)
+- Boyut: Kucuk / Normal / Buyuk
+- Sozler <-> Plak Yer Degistir
+- Monitor Degistir (birden fazla ekraniniz varsa otomatik gorunur)
+- Masaustune Sabitle
+- Cikis
+
+Lisans: MIT (Ucretsiz ve acik kaynaklidir.)
+GitHub: https://github.com/Oxaliss/VibeDisc
