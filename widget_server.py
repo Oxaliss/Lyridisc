@@ -133,16 +133,27 @@ def fetch_lyrics(artist: str, title: str, album: str = "", duration: float = 0.0
             for item in items:
                 add_candidate(item)
 
-        # Smart fallback: search by track title only and accept matches sharing an artist token + close duration
+        # Smart fallback: search by track title only, requiring matching artist token, close duration, and same version type
         if not candidates and duration > 10:
             r_title = requests.get("https://lrclib.net/api/search", params={"q": title}, timeout=6)
             if r_title.status_code == 200:
+                variant_words = (
+                    "akustik", "acoustic", "remix", "live", "canlı",
+                    "slowed", "sped up", "karaoke", "instrumental", "unplugged", "demo",
+                )
+                title_lower = title.lower()
+                title_variants = {v for v in variant_words if v in title_lower}
                 artist_tokens = [
                     tok for tok in re.split(r"[\s,&/+\-()]+", artist.lower()) if len(tok) >= 4
                 ]
                 for item in r_title.json():
                     item_artist = (item.get("artistName") or "").lower()
+                    item_title = (item.get("trackName") or "").lower()
                     item_dur = float(item.get("duration") or 0.0)
+                    item_variants = {v for v in variant_words if v in item_title}
+                    # Reject mismatched recordings (e.g. studio track vs Acoustic/Remix/Live)
+                    if item_variants != title_variants:
+                        continue
                     if artist_tokens and any(tok in item_artist for tok in artist_tokens):
                         if item_dur > 0 and abs(item_dur - duration) <= 6.0:
                             add_candidate(item)
