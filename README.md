@@ -1,6 +1,12 @@
-# VibeDisc 🎵
+<p align="center">
+  <img src="assets/logo.png" width="160" alt="VibeDisc Logo" />
+</p>
 
-A lightweight, transparent, click-through **Windows 10/11 Desktop Music Visualizer** built for **Spotify** — featuring a spinning vinyl disc with curved groove typography, real 64-bar logarithmic FFT spectrum, adaptive album-color glow, dual bass shockwaves, floating ember sparks, and 4-way kinetic synced lyrics.
+<h1 align="center">VibeDisc 🎵</h1>
+
+<p align="center">
+  A lightweight, transparent, click-through <strong>Windows 10/11 Desktop Music Visualizer</strong> built for <strong>Spotify</strong> — featuring a spinning vinyl disc with curved groove typography, real 64-bar logarithmic FFT spectrum, adaptive album-color glow, dual bass shockwaves, floating ember sparks, and 4-way kinetic synced lyrics.
+</p>
 
 ## ✨ Features
 - **True Click-Through Desktop Layer:** Runs frameless with no taskbar/Alt+Tab clutter and 100% mouse click-through (`WS_EX_TRANSPARENT`), sitting cleanly over your Windows wallpaper on Windows 10 and Windows 11 (including 24H2+).

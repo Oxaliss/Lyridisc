@@ -15,9 +15,13 @@ import webview
 import win32api
 import win32con
 import win32gui
+from pathlib import Path
 from PIL import Image, ImageDraw
 
 from widget_server import INTERNAL_TOKEN, PORT, STOP_EVENT, start_background_threads
+
+BASE_DIR = Path(__file__).resolve().parent
+LOGO_PNG_PATH = BASE_DIR / "assets" / "logo.png"
 
 WINDOW_TITLE = "VibeDiscWidget"
 MUTEX_NAME = "Local\\VibeDiscDesktopWidgetMutex"
@@ -45,6 +49,11 @@ def acquire_single_instance_mutex() -> bool:
 
 
 def create_tray_icon_image() -> Image.Image:
+    if LOGO_PNG_PATH.exists():
+        try:
+            return Image.open(LOGO_PNG_PATH).convert("RGBA").resize((64, 64), Image.Resampling.LANCZOS)
+        except Exception:
+            pass
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     draw.ellipse((4, 4, 60, 60), fill=(15, 23, 42, 240), outline=(251, 191, 36, 255), width=4)
