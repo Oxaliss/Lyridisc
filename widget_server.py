@@ -38,7 +38,6 @@ SPECTRUM: list[float] = [0.0] * NUM_BARS
 BASS_LEVEL: float = 0.0
 SPOTIFY_ACTIVE: bool = False
 SPOTIFY_PEAK: float = 0.0
-LOOPBACK_ACTIVE: bool = False
 MEDIA_STATE: dict[str, Any] = {
     "title": "Spotify Bekleniyor",
     "artist": "Spotify'dan bir şarkı başlat",
@@ -192,17 +191,15 @@ def _resolve_default_loopback(p: pyaudio.PyAudio) -> tuple[int, dict[str, Any]]:
 
 
 def subbass_loop() -> None:
-    """Measure real 32-band mirrored (64-bar) logarithmic FFT spectrum + 25-115 Hz sub-bass from WASAPI loopback."""
-    global BASS_LEVEL, SPECTRUM, LOOPBACK_ACTIVE
-
-    half_bars = NUM_BARS // 2
+    """Measure 25-115 Hz sub-bass kick energy from WASAPI loopback (below human voice, gated by Spotify)."""
+    global BASS_LEVEL
 
     while not STOP_EVENT.is_set():
         p = None
         stream = None
         try:
             p = pyaudio.PyAudio()
-            active_out_idx, loopback_dev = _resolve_default_loopback(p)
+            _, loopback_dev = _resolve_default_loopback(p)
             rate = int(loopback_dev["defaultSampleRate"])
             channels = int(loopback_dev["maxInputChannels"])
             chunk = 1024
@@ -217,45 +214,11 @@ def subbass_loop() -> None:
             freqs = np.fft.rfftfreq(chunk, 1.0 / rate)
             bass_mask = (freqs >= 25) & (freqs <= 115)
             window = np.hanning(chunk)
-
-            # Precompute 32 logarithmic frequency bands (35 Hz -> 14 kHz)
-            max_freq = min(14000.0, rate * 0.45)
-            edges = np.geomspace(35.0, max_freq, half_bars + 1)
-            band_indices: list[np.ndarray] = []
-            for b in range(half_bars):
-                idx = np.where((freqs >= edges[b]) & (freqs < edges[b + 1]))[0]
-                if len(idx) == 0:
-                    nearest = int(np.argmin(np.abs(freqs - 0.5 * (edges[b] + edges[b + 1]))))
-                    idx = np.array([nearest], dtype=np.int64)
-                band_indices.append(idx)
-
-            # Gentle perceptual tilt (music naturally has less energy at high frequencies)
-            band_tilt = np.linspace(0.72, 1.55, half_bars, dtype=np.float32)
-            band_avg = np.full(half_bars, 0.45, dtype=np.float32)
-            prev_half = np.zeros(half_bars, dtype=np.float32)
-
             avg_bass = 0.05
             kick_env = 0.0
-            last_dev_check = time.monotonic()
-
-            with STATE_LOCK:
-                LOOPBACK_ACTIVE = True
+            silent_while_spotify_frames = 0
 
             while not STOP_EVENT.is_set():
-                now = time.monotonic()
-                if now - last_dev_check > 2.5:
-                    last_dev_check = now
-                    try:
-                        check_p = pyaudio.PyAudio()
-                        try:
-                            curr_out_idx = int(check_p.get_host_api_info_by_type(pyaudio.paWASAPI)["defaultOutputDevice"])
-                        finally:
-                            check_p.terminate()
-                        if curr_out_idx != active_out_idx:
-                            break
-                    except Exception:
-                        pass
-
                 raw = stream.read(chunk, exception_on_overflow=False)
                 with STATE_LOCK:
                     sp_peak = SPOTIFY_PEAK
@@ -263,12 +226,10 @@ def subbass_loop() -> None:
                     is_playing = MEDIA_STATE["status"] == "PLAYING"
 
                 if not is_playing or (sp_found and sp_peak < 0.004):
+                    silent_while_spotify_frames = 0
                     kick_env = kick_env * 0.70 if kick_env > 0.002 else 0.0
-                    prev_half = np.where(prev_half > 0.002, prev_half * 0.76, 0.0)
-                    mirrored = np.concatenate([prev_half, prev_half[::-1]])
                     with STATE_LOCK:
                         BASS_LEVEL = round(float(kick_env), 3)
-                        SPECTRUM = [round(float(v), 3) for v in mirrored]
                     continue
 
                 samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
@@ -276,43 +237,28 @@ def subbass_loop() -> None:
                     samples = samples.reshape(-1, channels).mean(axis=1)
                 if len(samples) != chunk:
                     continue
+
+                # Auto-reconnect if output device changed or wireless headset slept/woke
+                if float(np.max(np.abs(samples))) < 2.0 and sp_found and sp_peak > 0.03:
+                    silent_while_spotify_frames += 1
+                    if silent_while_spotify_frames > 45:
+                        break
+                    continue
+                silent_while_spotify_frames = 0
+
                 samples = samples / 32768.0
                 mag = np.abs(np.fft.rfft(samples * window))
-
-                # 1. Sub-bass kick detector (25-115 Hz)
                 raw_bass = float(np.mean(mag[bass_mask])) if np.any(bass_mask) else 0.0
                 avg_bass = avg_bass * 0.92 + raw_bass * 0.08
+
+                # Punchy attack with smoother, weightier release on heavy sub-bass hits
                 ratio = raw_bass / max(0.02, avg_bass)
                 hit = min(1.0, max(0.0, (raw_bass * 0.12) ** 1.2 * (0.72 + 0.65 * max(0.0, ratio - 0.88))))
                 kick_env = hit if hit > kick_env else kick_env * 0.84 + hit * 0.16
-
-                # 2. Real 32-band logarithmic FFT spectrum (capped by Spotify session gate)
-                raw_bands = np.array([float(np.mean(mag[idx])) for idx in band_indices], dtype=np.float32)
-                band_avg = band_avg * 0.97 + np.maximum(raw_bands, 0.08) * 0.03
-                norm = np.log1p(raw_bands * band_tilt * 1.45) / np.log1p(band_avg * 2.6 + 1.8)
-                target = np.clip(norm ** 1.12, 0.0, 1.0)
-
-                # Scale softly by Spotify's own session peak so quiet Spotify + loud Discord stays clean
-                if sp_found:
-                    sp_gate = min(1.0, (sp_peak ** 0.45) * 1.35)
-                    target *= sp_gate
-
-                # Smooth temporal attack/release + gentle 3-tap spatial smoothing
-                prev_half = np.where(
-                    target > prev_half,
-                    prev_half * 0.35 + target * 0.65,
-                    prev_half * 0.78 + target * 0.22,
-                )
-                padded = np.pad(prev_half, (1, 1), mode="edge")
-                smoothed = 0.20 * padded[:-2] + 0.60 * padded[1:-1] + 0.20 * padded[2:]
-                mirrored = np.concatenate([smoothed, smoothed[::-1]])
-
                 with STATE_LOCK:
                     BASS_LEVEL = round(float(kick_env), 3)
-                    SPECTRUM = [round(float(v), 3) for v in mirrored]
         except Exception:
             with STATE_LOCK:
-                LOOPBACK_ACTIVE = False
                 BASS_LEVEL = 0.0
             STOP_EVENT.wait(1.5)
         finally:
@@ -368,12 +314,6 @@ def spotify_visualizer_loop() -> None:
                 SPOTIFY_PEAK = peak
                 SPOTIFY_ACTIVE = bool(meters)
                 is_playing = MEDIA_STATE["status"] == "PLAYING"
-                loopback_ok = LOOPBACK_ACTIVE
-
-            # When WASAPI FFT loopback is active, it drives the real 64-bar spectrum; keep synthetic wave as fallback only
-            if loopback_ok:
-                time.sleep(0.03 if is_playing else 0.12)
-                continue
 
             if not is_playing or peak < 0.002:
                 if any(v > 0.001 for v in prev):
