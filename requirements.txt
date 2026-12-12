@@ -1,0 +1,14 @@
+pyaudiowpatch
+numpy
+requests
+pillow
+pywebview
+pystray
+pycaw
+comtypes
+pywin32
+syncedlyrics
+winrt-runtime
+winrt-Windows.Media.Control
+winrt-Windows.Storage.Streams
+winrt-Windows.Foundation
