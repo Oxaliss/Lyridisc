@@ -536,21 +536,47 @@
       return cls;
     }
 
-    function splitIntoPhrases(text) {
-      const words = (text || "").trim().split(/\s+/).filter(Boolean);
-      if (words.length <= 2) return [text.trim()];
-      const chunks = [];
-      let i = 0;
-      while (i < words.length) {
-        if (words[i].length >= 9 || i === words.length - 1) {
-          chunks.push(words[i]);
-          i += 1;
+    function splitIntoPhrases(text, isFastLine = false) {
+      const cleaned = (text || "").trim();
+      if (!cleaned) return [""];
+
+      // 1. Split cleanly at clause punctuation (, ; ! ? —) while keeping punctuation attached
+      const rawClauses = cleaned
+        .split(/(?<=[,;!?—])\s+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      // Merge tiny 1-word trailing particles (e.g. "ya", "ha", "oh") into the previous clause
+      const clauses = [];
+      for (const cl of rawClauses) {
+        const w = cl.split(/\s+/).filter(Boolean);
+        if (clauses.length > 0 && w.length === 1 && w[0].replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ0-9]/g, "").length <= 3) {
+          clauses[clauses.length - 1] += " " + cl;
         } else {
-          chunks.push(words.slice(i, i + 2).join(" "));
-          i += 2;
+          clauses.push(cl);
         }
       }
-      return chunks;
+
+      // 2. Break only overly long clauses into balanced 2-3 word chunks (no 1-word orphans)
+      const maxWords = isFastLine ? 4 : 3;
+      const chunks = [];
+      for (const cl of clauses) {
+        const words = cl.split(/\s+/).filter(Boolean);
+        if (words.length <= maxWords) {
+          chunks.push(cl);
+          continue;
+        }
+        const parts = Math.ceil(words.length / maxWords);
+        const baseSize = Math.floor(words.length / parts);
+        const extra = words.length % parts;
+        let idx = 0;
+        for (let p = 0; p < parts; p++) {
+          const take = baseSize + (p < extra ? 1 : 0);
+          chunks.push(words.slice(idx, idx + take).join(" "));
+          idx += take;
+        }
+      }
+      return chunks.length ? chunks : [cleaned];
     }
 
     function formatLyricCase(text, fullLyrics) {
@@ -582,7 +608,8 @@
         return;
       }
 
-      const pos = getLivePos();
+      // Slight +0.22s lead compensates for SMTC/polling + 0.38s entry animation
+      const pos = getLivePos() + 0.22;
       if (pos < lyrics[0].time) {
         const introId = `intro::${trackId}`;
         if (introId !== lastLineId) {
@@ -601,9 +628,13 @@
       }
 
       const lineStart = lyrics[idx].time;
-      const lineEnd = idx + 1 < lyrics.length ? lyrics[idx + 1].time : lineStart + 3.5;
-      const activeDuration = Math.min(8.0, Math.max(0.6, (lineEnd - lineStart) * 0.78));
-      const chunks = splitIntoPhrases(lyrics[idx].text);
+      const lineEnd = idx + 1 < lyrics.length ? lyrics[idx + 1].time : lineStart + 3.2;
+      const lineGap = Math.max(0.5, lineEnd - lineStart);
+      const charCount = (lyrics[idx].text || "").replace(/\s+/g, "").length;
+      const gapBudget = lineGap * 0.72;
+      const naturalBudget = Math.min(4.2, 0.45 + charCount * 0.068);
+      const activeDuration = Math.max(0.35, Math.min(gapBudget, naturalBudget));
+      const chunks = splitIntoPhrases(lyrics[idx].text, lineGap < 1.8);
 
       const weights = chunks.map(c => Math.max(3, c.replace(/\s+/g, "").length));
       const totalWeight = weights.reduce((a, b) => a + b, 0);
