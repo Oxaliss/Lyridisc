@@ -18,7 +18,8 @@ import win32gui
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-from widget_server import INTERNAL_TOKEN, PORT, STOP_EVENT, start_background_threads
+import widget_server
+from widget_server import INTERNAL_TOKEN, STOP_EVENT, start_background_threads
 
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_PNG_PATH = BASE_DIR / "assets" / "logo.png"
@@ -175,7 +176,7 @@ def pin_to_desktop_layer(monitor_idx: int | None = None) -> None:
 def _post_internal(endpoint: str, payload: dict) -> None:
     try:
         req = urllib.request.Request(
-            f"http://127.0.0.1:{PORT}{endpoint}",
+            f"http://127.0.0.1:{widget_server.PORT}{endpoint}",
             data=json.dumps(payload).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
@@ -197,7 +198,7 @@ def main() -> None:
 
     window = webview.create_window(
         WINDOW_TITLE,
-        f"http://127.0.0.1:{PORT}/index.html",
+        f"http://127.0.0.1:{widget_server.PORT}/index.html",
         x=x,
         y=y,
         width=w,

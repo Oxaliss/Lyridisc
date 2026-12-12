@@ -615,7 +615,13 @@ class WidgetHandler(BaseHTTPRequestHandler):
 
     def _valid_host(self) -> bool:
         host = (self.headers.get("Host") or "").strip().lower()
-        return host in ALLOWED_HOSTS
+        if host not in ALLOWED_HOSTS:
+            return False
+        # Block cross-site browser probes via Fetch Metadata when header is present
+        sec_site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if sec_site and sec_site not in ("same-origin", "none"):
+            return False
+        return True
 
     def _send_bytes(self, code: int, content_type: str, body: bytes) -> None:
         self.send_response(code)
@@ -728,10 +734,18 @@ class WidgetHandler(BaseHTTPRequestHandler):
 
 
 def start_background_threads() -> ThreadingHTTPServer:
+    global PORT
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), WidgetHandler)
+    except OSError:
+        # Fallback to an OS-assigned free localhost port if 8770 is occupied by another program
+        server = ThreadingHTTPServer(("127.0.0.1", 0), WidgetHandler)
+        PORT = int(server.server_address[1])
+        ALLOWED_HOSTS.update({f"127.0.0.1:{PORT}", f"localhost:{PORT}"})
+
     threading.Thread(target=spotify_visualizer_loop, daemon=True).start()
     threading.Thread(target=subbass_loop, daemon=True).start()
     threading.Thread(target=media_thread_entry, daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), WidgetHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 

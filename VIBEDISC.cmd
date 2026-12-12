@@ -2,6 +2,7 @@
 setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
+set "VIBEDISC_DIR=%~dp0"
 
 if not exist ".venv\Scripts\pythonw.exe" (
     echo ============================================
@@ -9,10 +10,11 @@ if not exist ".venv\Scripts\pythonw.exe" (
     echo ============================================
     echo.
 
-    where python >nul 2>&1
+    REM Verify a real Python 3.10+ interpreter (avoids the empty Windows Store python.exe stub)
+    python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
     if errorlevel 1 (
-        echo [!] Bilgisayarinizda Python bulunamadi.
-        echo     VibeDisc'in calismasi icin Python 3.10+ gereklidir.
+        echo [!] Bilgisayarinizda Python 3.10+ bulunamadi.
+        echo     VibeDisc'in calismasi icin Python 3.10 veya uzeri gereklidir.
         echo.
         set /p INSTALL_PY="Python 3.12 simdi otomatik olarak kurulsun mu? (E/H): "
         if /I "%INSTALL_PY%"=="E" goto :install_python
@@ -60,7 +62,7 @@ if errorlevel 1 (
 
 echo [3/3] Masaustu kisayolu olusturuluyor...
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$d = [Environment]::GetFolderPath('Desktop'); $lnk = Join-Path $d 'VibeDisc.lnk'; if (-not (Test-Path $lnk)) { $ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut($lnk); $sc.TargetPath = '%~dp0VIBEDISC.cmd'; $sc.WorkingDirectory = '%~dp0'; if (Test-Path '%~dp0assets\vibedisc.ico') { $sc.IconLocation = '%~dp0assets\vibedisc.ico,0' }; $sc.Save() }"
+  "$base = $env:VIBEDISC_DIR.TrimEnd('\'); $d = [Environment]::GetFolderPath('Desktop'); $lnk = Join-Path $d 'VibeDisc.lnk'; if (-not (Test-Path -LiteralPath $lnk)) { $ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut($lnk); $sc.TargetPath = (Join-Path $base 'VIBEDISC.cmd'); $sc.WorkingDirectory = $base; $ico = Join-Path $base 'assets\vibedisc.ico'; if (Test-Path -LiteralPath $ico) { $sc.IconLocation = ($ico + ',0') }; $sc.Save() }"
 
 echo.
 echo [OK] Kurulum tamamlandi! VibeDisc baslatiliyor...
