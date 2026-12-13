@@ -92,9 +92,21 @@ def fetch_lyrics(artist: str, title: str, album: str = "", duration: float = 0.0
 
     candidates: list[tuple[float, list[dict[str, Any]], str]] = []
 
+    variant_words = (
+        "akustik", "acoustic", "remix", "live", "canlı",
+        "slowed", "sped up", "karaoke", "instrumental", "unplugged", "demo",
+    )
+    title_lower = title.strip().lower()
+    title_variants = {v for v in variant_words if v in title_lower}
+
     def add_candidate(item: dict[str, Any]) -> None:
         synced = item.get("syncedLyrics") or ""
         if not synced:
+            return
+        item_title = (item.get("trackName") or "").strip().lower()
+        item_variants = {v for v in variant_words if v in item_title}
+        # Never match a different recording variant (e.g. Studio track vs Acoustic/Remix/Live)
+        if item_variants != title_variants:
             return
         parsed = parse_lrc(synced)
         if not parsed:
@@ -103,8 +115,9 @@ def fetch_lyrics(artist: str, title: str, album: str = "", duration: float = 0.0
         last_t = parsed[-1]["time"]
         # Penalize corrupted LRCs whose timestamps go past the actual song duration
         overrun_penalty = 500.0 if (duration > 10 and last_t > duration + 5.0) else 0.0
+        title_penalty = 0.0 if item_title == title_lower else 15.0
         dur_diff = abs(item_dur - duration) if (duration > 10 and item_dur > 0) else 0.0
-        score = dur_diff + overrun_penalty
+        score = dur_diff + title_penalty + overrun_penalty
         candidates.append((score, parsed, item.get("plainLyrics") or ""))
 
     try:
