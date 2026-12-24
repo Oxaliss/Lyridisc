@@ -6,7 +6,7 @@ Lyridisc nedir?
 ---------------
 Spotify'da calan sarkilari masaustu duvar kagidinin uzerinde:
 - Donen vinil plak ve oluklarinda donen SANATCI - SARKI ADI yazisi,
-- Gercek 64 cubuklu FFT ekolayzer (Discord sesini karistirmaz),
+- Gercek 64 cubuklu FFT ekolayzer (diger uygulama seslerini karistirmaz),
 - Album kapagina gore otomatik degisen tema rengi,
 - Sert baslarda cift sok dalgasi ve parlayan kivilcimlar,
 - 4 yonlu kinetik senkronize sarki sozleri

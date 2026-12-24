@@ -381,7 +381,7 @@ def subbass_loop() -> None:
 
 
 def spotify_visualizer_loop() -> None:
-    """Drive 64-bar radial spectrum strictly from Spotify.exe's own Windows audio meter (0% Discord bleed)."""
+    """Drive 64-bar radial spectrum strictly from Spotify.exe's own Windows audio meter (isolated from other system audio)."""
     global SPECTRUM, SPOTIFY_PEAK, SPOTIFY_ACTIVE
     import comtypes
     from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
